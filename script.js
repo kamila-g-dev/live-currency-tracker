@@ -5,29 +5,7 @@ const refreshBtn = document.getElementById('refresh-btn');
 const statusText = document.getElementById('status-text');
 const errorMsg = document.getElementById('error-msg');
 const continentsContainer = document.getElementById('continents-container');
-const continentsData = {
-  Europe: [
-    { country: 'Poland', currency: 'PLN' },
-    { country: 'Eurozone (Germany, France, etc.)', currency: 'EUR' },
-    { country: 'United Kingdom', currency: 'GBP' },
-    { country: 'Switzerland', currency: 'CHF' },
-    { country: 'Sweden', currency: 'SEK' }
-  ],
-  'North America': [
-    { country: 'United States', currency: 'USD' },
-    { country: 'Canada', currency: 'CAD' },
-    { country: 'Mexico', currency: 'MXN' }
-  ],
-  Asia: [
-    { country: 'Japan', currency: 'JPY' },
-    { country: 'South Korea', currency: 'KRW' },
-    { country: 'Singapore', currency: 'SGD' }
-  ],
-  Oceania: [
-    { country: 'Australia', currency: 'AUD' },
-    { country: 'New Zealand', currency: 'NZD' }
-  ]
-};
+
 const continentsData = {
   Europe: [
     { country: 'Poland', currency: 'PLN' },
@@ -38,13 +16,10 @@ const continentsData = {
   ],
   'North America': [
     { country: 'United States', currency: 'USD' },
-    { country: 'Canada', currency: 'CAD' },
-    { country: 'Mexico', currency: 'MXN' }
+    { country: 'Canada', currency: 'CAD' }
   ],
   Asia: [
-    { country: 'Japan', currency: 'JPY' },
-    { country: 'South Korea', currency: 'KRW' },
-    { country: 'Singapore', currency: 'SGD' }
+    { country: 'Japan', currency: 'JPY' }
   ],
   Oceania: [
     { country: 'Australia', currency: 'AUD' },
@@ -55,11 +30,11 @@ const continentsData = {
 let latestRates = {};
 
 function getUniqueCurrencies() {
-  const set = new Set();
-  Object.values(continentsData).forEach((list) => {
-    list.forEach((item) => set.add(item.currency));
+  const currencies = new Set();
+  Object.values(continentsData).forEach((countries) => {
+    countries.forEach((entry) => currencies.add(entry.currency));
   });
-  return Array.from(set);
+  return Array.from(currencies);
 }
 
 function renderContinents() {
@@ -69,7 +44,7 @@ function renderContinents() {
   const selectedContinent = continentSelect.value;
 
   if (rawAmount === '' || Number.isNaN(amount) || amount < 0) {
-    errorMsg.textContent = 'Enter a valid non-negative amount.';
+    errorMsg.textContent = 'Please enter a valid non-negative amount.';
     errorMsg.classList.remove('hidden');
     continentsContainer.innerHTML = '';
     return;
@@ -84,14 +59,13 @@ function renderContinents() {
 
   continentsContainer.innerHTML = continentsToShow
     .map((continentName) => {
-      const rowsHtml = continentsData[continentName]
+      const itemsHtml = continentsData[continentName]
         .map(({ country, currency }) => {
-          let convertedText = '—';
+          let valueText = '—';
           if (currency === base) {
-            convertedText = `${amount.toFixed(2)} ${currency} (Base)`;
+            valueText = `${amount.toFixed(2)} ${currency} (Base)`;
           } else if (typeof latestRates[currency] === 'number') {
-            const converted = amount * latestRates[currency];
-            convertedText = `${converted.toFixed(2)} ${currency}`;
+            valueText = `${(amount * latestRates[currency]).toFixed(2)} ${currency}`;
           }
 
           return `
@@ -100,7 +74,7 @@ function renderContinents() {
                 <span class="country-name">${country}</span>
                 <span class="currency-badge">${currency}</span>
               </div>
-              <strong class="converted-value">${convertedText}</strong>
+              <strong class="converted-value">${valueText}</strong>
             </li>
           `;
         })
@@ -109,7 +83,7 @@ function renderContinents() {
       return `
         <section class="continent-card">
           <h2>${continentName}</h2>
-          <ul class="country-list">${rowsHtml}</ul>
+          <ul class="country-list">${itemsHtml}</ul>
         </section>
       `;
     })
@@ -128,15 +102,15 @@ async function fetchRates() {
     const url = `https://api.frankfurter.app/latest?from=${base}&to=${targets.join(',')}`;
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error('Failed to fetch exchange rates');
+      throw new Error('Request failed');
     }
 
     const data = await response.json();
     latestRates = data.rates || {};
     statusText.textContent = `Rates date: ${data.date}`;
     renderContinents();
-  } catch (err) {
-    errorMsg.textContent = 'Could not load live rates right now. Check your connection and retry.';
+  } catch (error) {
+    errorMsg.textContent = 'Unable to load exchange rates right now. Please try again.';
     errorMsg.classList.remove('hidden');
   } finally {
     refreshBtn.disabled = false;
