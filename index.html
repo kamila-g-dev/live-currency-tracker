@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Global Currency Tracker by Continent</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container">
+    <h1>Currency Tracker by Continent</h1>
+
+    <div class="controls">
+      <div class="field">
+        <label for="amount">Amount:</label>
+        <input type="number" id="amount" value="100" step="any">
+      </div>
+
+      <div class="field">
+        <label for="base-currency">Base Currency:</label>
+        <select id="base-currency">
+          <option value="PLN">PLN (Poland)</option>
+          <option value="EUR">EUR (Eurozone)</option>
+          <option value="USD">USD (United States)</option>
+          <option value="GBP">GBP (United Kingdom)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="continent-filter">Continent:</label>
+        <select id="continent-filter">
+          <option value="ALL">All Continents</option>
+          <option value="Europe">Europe</option>
+          <option value="North America">North America</option>
+          <option value="Asia">Asia</option>
+          <option value="Oceania">Oceania</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="refresh-btn" type="button">Refresh Rates</button>
+      <span id="status-text" class="status"></span>
+    </div>
+
+    <p id="error-msg" class="error hidden"></p>
+    <div id="continents-container" class="continents-grid"></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
