@@ -5,34 +5,47 @@ const refreshBtn = document.getElementById('refresh-btn');
 const statusText = document.getElementById('status-text');
 const errorMsg = document.getElementById('error-msg');
 const continentsContainer = document.getElementById('continents-container');
+const presetButtons = document.querySelectorAll('.preset-btn');
 
 const continentsData = {
-  Europe: [
-    { country: 'Poland', currency: 'PLN' },
-    { country: 'Eurozone', currency: 'EUR' },
-    { country: 'United Kingdom', currency: 'GBP' },
-    { country: 'Switzerland', currency: 'CHF' },
-    { country: 'Sweden', currency: 'SEK' }
-  ],
-  'North America': [
-    { country: 'United States', currency: 'USD' },
-    { country: 'Canada', currency: 'CAD' }
-  ],
-  Asia: [
-    { country: 'Japan', currency: 'JPY' }
-  ],
-  Oceania: [
-    { country: 'Australia', currency: 'AUD' },
-    { country: 'New Zealand', currency: 'NZD' }
-  ]
+  Europe: {
+    accent: 'accent-europe',
+    countries: [
+      { flag: '🇵🇱', country: 'Poland', name: 'Polish Złoty', currency: 'PLN' },
+      { flag: '🇪🇺', country: 'Eurozone', name: 'Euro', currency: 'EUR' },
+      { flag: '🇬🇧', country: 'United Kingdom', name: 'British Pound', currency: 'GBP' },
+      { flag: '🇨🇭', country: 'Switzerland', name: 'Swiss Franc', currency: 'CHF' },
+      { flag: '🇸🇪', country: 'Sweden', name: 'Swedish Krona', currency: 'SEK' }
+    ]
+  },
+  'North America': {
+    accent: 'accent-na',
+    countries: [
+      { flag: '🇺🇸', country: 'United States', name: 'US Dollar', currency: 'USD' },
+      { flag: '🇨🇦', country: 'Canada', name: 'Canadian Dollar', currency: 'CAD' }
+    ]
+  },
+  Asia: {
+    accent: 'accent-asia',
+    countries: [
+      { flag: '🇯🇵', country: 'Japan', name: 'Japanese Yen', currency: 'JPY' }
+    ]
+  },
+  Oceania: {
+    accent: 'accent-oceania',
+    countries: [
+      { flag: '🇦🇺', country: 'Australia', name: 'Australian Dollar', currency: 'AUD' },
+      { flag: '🇳🇿', country: 'New Zealand', name: 'New Zealand Dollar', currency: 'NZD' }
+    ]
+  }
 };
 
 let latestRates = {};
 
 function getUniqueCurrencies() {
   const currencies = new Set();
-  Object.values(continentsData).forEach((countries) => {
-    countries.forEach((entry) => currencies.add(entry.currency));
+  Object.values(continentsData).forEach((region) => {
+    region.countries.forEach((entry) => currencies.add(entry.currency));
   });
   return Array.from(currencies);
 }
@@ -59,30 +72,49 @@ function renderContinents() {
 
   continentsContainer.innerHTML = continentsToShow
     .map((continentName) => {
-      const itemsHtml = continentsData[continentName]
-        .map(({ country, currency }) => {
+      const region = continentsData[continentName];
+      const itemsHtml = region.countries
+        .map(({ flag, country, name, currency }) => {
+          const isBase = currency === base;
           let valueText = '—';
-          if (currency === base) {
-            valueText = `${amount.toFixed(2)} ${currency} (Base)`;
+          let unitRateText = '';
+
+          if (isBase) {
+            valueText = `${amount.toFixed(2)} ${currency}`;
+            unitRateText = 'Base currency';
           } else if (typeof latestRates[currency] === 'number') {
-            valueText = `${(amount * latestRates[currency]).toFixed(2)} ${currency}`;
+            const rate = latestRates[currency];
+            valueText = `${(amount * rate).toFixed(2)} ${currency}`;
+            unitRateText = `1 ${base} = ${rate.toFixed(4)} ${currency}`;
           }
 
           return `
-            <li class="country-row">
-              <div>
-                <span class="country-name">${country}</span>
-                <span class="currency-badge">${currency}</span>
+            <li class="country-row ${isBase ? 'is-base' : ''}">
+              <div class="country-info">
+                <span class="flag">${flag}</span>
+                <div>
+                  <div class="country-top">
+                    <span class="country-name">${country}</span>
+                    <span class="currency-badge">${currency}</span>
+                  </div>
+                  <span class="currency-full">${name}</span>
+                </div>
               </div>
-              <strong class="converted-value">${valueText}</strong>
+              <div class="rate-info">
+                <strong class="converted-value">${valueText}</strong>
+                <span class="unit-rate">${unitRateText}</span>
+              </div>
             </li>
           `;
         })
         .join('');
 
       return `
-        <section class="continent-card">
-          <h2>${continentName}</h2>
+        <section class="continent-card ${region.accent}">
+          <div class="card-header">
+            <h2>${continentName}</h2>
+            <span class="count-pill">${region.countries.length}</span>
+          </div>
           <ul class="country-list">${itemsHtml}</ul>
         </section>
       `;
@@ -107,16 +139,23 @@ async function fetchRates() {
 
     const data = await response.json();
     latestRates = data.rates || {};
-    statusText.textContent = `Rates date: ${data.date}`;
+    statusText.textContent = `Updated • ECB reference date: ${data.date}`;
     renderContinents();
   } catch (error) {
     errorMsg.textContent = 'Unable to load exchange rates right now. Please try again.';
     errorMsg.classList.remove('hidden');
   } finally {
     refreshBtn.disabled = false;
-    refreshBtn.textContent = 'Refresh Rates';
+    refreshBtn.textContent = '↻ Refresh Rates';
   }
 }
+
+presetButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    amountInput.value = btn.dataset.amount;
+    renderContinents();
+  });
+});
 
 baseSelect.addEventListener('change', fetchRates);
 continentSelect.addEventListener('change', renderContinents);
