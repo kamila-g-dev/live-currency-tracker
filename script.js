@@ -5,7 +5,29 @@ const refreshBtn = document.getElementById('refresh-btn');
 const statusText = document.getElementById('status-text');
 const errorMsg = document.getElementById('error-msg');
 const continentsContainer = document.getElementById('continents-container');
-
+const continentsData = {
+  Europe: [
+    { country: 'Poland', currency: 'PLN' },
+    { country: 'Eurozone (Germany, France, etc.)', currency: 'EUR' },
+    { country: 'United Kingdom', currency: 'GBP' },
+    { country: 'Switzerland', currency: 'CHF' },
+    { country: 'Sweden', currency: 'SEK' }
+  ],
+  'North America': [
+    { country: 'United States', currency: 'USD' },
+    { country: 'Canada', currency: 'CAD' },
+    { country: 'Mexico', currency: 'MXN' }
+  ],
+  Asia: [
+    { country: 'Japan', currency: 'JPY' },
+    { country: 'South Korea', currency: 'KRW' },
+    { country: 'Singapore', currency: 'SGD' }
+  ],
+  Oceania: [
+    { country: 'Australia', currency: 'AUD' },
+    { country: 'New Zealand', currency: 'NZD' }
+  ]
+};
 const continentsData = {
   Europe: [
     { country: 'Poland', currency: 'PLN' },
